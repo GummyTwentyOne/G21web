@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G21 — Gummy Twenty One | Gomitas con Alcohol</title>
+  <meta name="description" content="G21 Gummy Twenty One — Gomitas de gelatina con alcohol. Hecho en Cusco. +18." />
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ═══════════════════════════════════════
+       TOKENS
+    ═══════════════════════════════════════ */
+    :root {
+      --bg-deep:    #0a0218;
+      --bg-mid:     #120530;
+      --bg-card:    rgba(20, 6, 48, 0.82);
+      --accent:     #c49eff;
+      --accent-hot: #8a4dff;
+      --neon-green: #3fd08a;
+      --neon-blue:  #46b6e8;
+      --tape-gold:  #f6c400;
+      --ink:        #f6f0ff;
+      --muted:      #b8a8d8;
+      --border:     rgba(183, 140, 255, 0.28);
+      --radius-lg:  20px;
+      --radius-md:  12px;
+      --radius-sm:  8px;
+    }
+
+    /* ═══════════════════════════════════════
+       RESET & BASE
+    ═══════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--bg-deep);
+      color: var(--ink);
+      font-family: 'Nunito', system-ui, sans-serif;
+      font-size: 17px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Nebulosa de fondo — procedural, sin imágenes */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(ellipse 80% 60% at 15% 20%, rgba(100, 40, 200, 0.35) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 85% 75%, rgba(60, 20, 150, 0.30) 0%, transparent 55%),
+        radial-gradient(ellipse 50% 40% at 50% 50%, rgba(138, 77, 255, 0.12) 0%, transparent 65%),
+        var(--bg-deep);
+      pointer-events: none;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Bagel Fat One', 'Arial Black', system-ui, sans-serif;
+      font-weight: 400;
+      line-height: 1.1;
+    }
+
+    h1 { font-size: clamp(2.4rem, 7vw, 4.2rem); }
+    h2 { font-size: clamp(1.8rem, 4.5vw, 2.8rem); }
+    h3 { font-size: clamp(1.2rem, 2.5vw, 1.5rem); }
+
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+
+    .wrap {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    section { padding: 80px 0; }
+
+    .section-label {
+      font-size: .8rem;
+      font-weight: 800;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    /* ═══════════════════════════════════════
+       AGE GATE
+    ═══════════════════════════════════════ */
+    #gate {
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      background: rgba(5, 1, 18, 0.97);
+      backdrop-filter: blur(16px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    #gate .gate-inner {
+      max-width: 420px;
+      animation: fadeUp .5s ease-out both;
+    }
+
+    #gate .gate-logo {
+      width: 220px;
+      margin: 0 auto 28px;
+      position: relative;
+      animation: glitch-logo 5s ease-in-out 1s infinite;
+      filter: drop-shadow(0 0 32px rgba(138, 77, 255, 0.7));
+    }
+
+    @keyframes glitch-logo {
+      /* Reposo la mayoría del ciclo de 5 s */
+      0%, 72%, 100% {
+        filter: drop-shadow(0 0 32px rgba(138, 77, 255, 0.7));
+        transform: none;
+      }
+      /* Pulso 1 — desplazamiento rojo/cyan (~3.6 s) */
+      74% {
+        filter:
+          drop-shadow(-3px 0 0 rgba(255, 60, 60, 0.75))
+          drop-shadow(3px 0 0 rgba(0, 220, 255, 0.75))
+          drop-shadow(0 0 24px rgba(138, 77, 255, 0.5));
+        transform: translateX(-2px);
+      }
+      76% {
+        filter:
+          drop-shadow(3px 0 0 rgba(255, 60, 60, 0.7))
+          drop-shadow(-3px 0 0 rgba(0, 220, 255, 0.7))
+          drop-shadow(0 0 32px rgba(138, 77, 255, 0.8));
+        transform: translateX(2px);
+      }
+      78% {
+        filter: drop-shadow(0 0 32px rgba(138, 77, 255, 0.7));
+        transform: none;
+      }
+      /* Breve pausa entre pulsos */
+      82% {
+        filter: drop-shadow(0 0 32px rgba(138, 77, 255, 0.7));
+        transform: none;
+      }
+      /* Pulso 2 — más intenso (~4.1 s) */
+      86% {
+        filter:
+          drop-shadow(-5px 1px 0 rgba(255, 40, 100, 0.85))
+          drop-shadow(5px -1px 0 rgba(0, 240, 255, 0.85))
+          drop-shadow(0 0 40px rgba(138, 77, 255, 0.6));
+        transform: translateX(3px) skewX(-1deg);
+      }
+      88% {
+        filter:
+          drop-shadow(5px 0 0 rgba(255, 40, 100, 0.6))
+          drop-shadow(-2px 0 0 rgba(0, 200, 255, 0.6))
+          drop-shadow(0 0 28px rgba(138, 77, 255, 0.7));
+        transform: translateX(-1px);
+      }
+      90% {
+        filter: drop-shadow(0 0 32px rgba(138, 77, 255, 0.7));
+        transform: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #gate .gate-logo { animation: none !important; }
+    }
+
+    #gate h2 {
+      margin-bottom: 12px;
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+    }
+
+    #gate p {
+      color: var(--muted);
+      margin-bottom: 32px;
+      font-size: .97rem;
+    }
+
+    #gate .gate-btns {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* ═══════════════════════════════════════
+       BUTTONS
+    ═══════════════════════════════════════ */
+    .btn {
+      display: inline-block;
+      padding: .72em 1.6em;
+      border-radius: 999px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform .25s cubic-bezier(0.34,1.56,0.64,1), box-shadow .2s ease;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--accent-hot);
+      color: #fff;
+      box-shadow: 0 4px 24px rgba(138, 77, 255, 0.4);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border-color: var(--accent);
+      color: var(--ink);
+    }
+
+    .btn-green {
+      background: var(--neon-green);
+      color: #042918;
+      box-shadow: 0 4px 20px rgba(63, 208, 138, 0.35);
+    }
+
+    @media (hover: hover) {
+      .btn:hover { transform: scale(1.06); }
+      .btn-primary:hover { box-shadow: 0 6px 32px rgba(138, 77, 255, 0.6); }
+      .btn-green:hover  { box-shadow: 0 6px 28px rgba(63, 208, 138, 0.55); }
+    }
+
+    /* ═══════════════════════════════════════
+       TAPE BANNER
+    ═══════════════════════════════════════ */
+    #tape {
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--tape-gold) 0, var(--tape-gold) 14px,
+        #111 14px, #111 28px
+      );
+      padding: 6px 0;
+      position: relative;
+      z-index: 100;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .tape-track {
+      display: inline-flex;
+      animation: marquee-scroll 22s linear infinite;
+    }
+
+    .tape-track:hover { animation-play-state: paused; }
+
+    .tape-segment {
+      display: inline-block;
+      background: #111;
+      color: var(--tape-gold);
+      font-family: 'Bagel Fat One', sans-serif;
+      font-size: .95rem;
+      letter-spacing: .05em;
+      padding: 5px 36px;
+      margin: 0 2px;
+    }
+
+    @keyframes marquee-scroll {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tape-track { animation: none !important; }
+    }
+
+    /* ═══════════════════════════════════════
+       NAVBAR
+    ═══════════════════════════════════════ */
+    #nav {
+      position: sticky;
+      top: 0;
+      z-index: 500;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      background: rgba(10, 2, 24, 0.75);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0;
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .nav-logo {
+      height: 46px;
+      width: auto;
+      filter: drop-shadow(0 0 10px rgba(138, 77, 255, 0.5));
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .nav-links a {
+      font-weight: 800;
+      font-size: .92rem;
+      color: var(--muted);
+      transition: color .2s;
+      letter-spacing: .02em;
+    }
+
+    @media (hover: hover) {
+      .nav-links a:hover { color: var(--ink); }
+    }
+
+    .nav-wa {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: .88rem;
+    }
+
+    .nav-wa svg { flex-shrink: 0; }
+
+    @media (max-width: 540px) {
+      .nav-links .nav-text { display: none; }
+    }
+
+    /* ═══════════════════════════════════════
+       HERO
+    ═══════════════════════════════════════ */
+    #hero {
+      min-height: calc(100svh - 80px);
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 32px;
+      align-items: center;
+      padding: 60px 0 80px;
+    }
+
+    .hero-text { max-width: 560px; }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(138, 77, 255, 0.15);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: .82rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .hero-title { margin-bottom: 16px; }
+
+    .hero-title span {
+      color: var(--accent-hot);
+      text-shadow: 0 0 40px rgba(138, 77, 255, 0.5);
+    }
+
+    .hero-sub {
+      color: var(--muted);
+      max-width: 44ch;
+      margin-bottom: 32px;
+      font-size: 1.05rem;
+    }
+
+    .hero-ctas {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .hero-tags {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 36px;
+    }
+
+    .hero-tags .tag {
+      background: rgba(70, 182, 232, 0.12);
+      border: 1px solid rgba(70, 182, 232, 0.35);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: .8rem;
+      font-weight: 700;
+      color: var(--neon-blue);
+    }
+
+    /* Zen */
+    .hero-zen {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    .zen-wrap {
+      position: relative;
+      width: min(100%, 360px);
+    }
+
+    .zen-img {
+      width: 100%;
+      height: auto;
+      animation: bob 4.5s ease-in-out infinite;
+      filter: drop-shadow(0 0 40px rgba(138, 77, 255, 0.45));
+    }
+
+    .zen-bubble {
+      position: absolute;
+      top: 6%;
+      right: -10px;
+      background: #fff;
+      color: #2a0d60;
+      border-radius: 18px 18px 18px 4px;
+      padding: 10px 16px;
+      font-weight: 800;
+      font-size: .9rem;
+      max-width: 180px;
+      line-height: 1.3;
+      box-shadow: 0 4px 18px rgba(0,0,0,.25);
+      animation: bobBubble 4.5s ease-in-out infinite;
+    }
+
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-18px); }
+    }
+
+    @keyframes bobBubble {
+      0%, 100% { transform: translateY(0) rotate(1deg); }
+      50%       { transform: translateY(-18px) rotate(-1deg); }
+    }
+
+    /* ═══════════════════════════════════════
+       PRODUCTO
+    ═══════════════════════════════════════ */
+    #producto {
+      background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(100,40,200,.18) 0%, transparent 70%);
+    }
+
+    .producto-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+
+    .producto-img-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .producto-img {
+      width: min(100%, 380px);
+      height: auto;
+      animation: float 6s ease-in-out infinite;
+      filter: drop-shadow(0 0 50px rgba(138, 77, 255, 0.5))
+              drop-shadow(0 20px 40px rgba(0,0,0,.5));
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(-1deg); }
+      50%       { transform: translateY(-20px) rotate(1deg); }
+    }
+
+    .producto-info h2 { margin-bottom: 16px; }
+
+    .producto-info p {
+      color: var(--muted);
+      margin-bottom: 28px;
+      font-size: 1.05rem;
+    }
+
+    .producto-specs {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+
+    .spec-pill {
+      background: rgba(138, 77, 255, 0.15);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 16px;
+      text-align: center;
+    }
+
+    .spec-pill .spec-val {
+      font-family: 'Bagel Fat One', sans-serif;
+      font-size: 1.5rem;
+      color: var(--accent);
+      display: block;
+      line-height: 1;
+    }
+
+    .spec-pill .spec-lbl {
+      font-size: .75rem;
+      color: var(--muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .producto-tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .producto-tags span {
+      background: rgba(63, 208, 138, 0.1);
+      border: 1px solid rgba(63, 208, 138, 0.3);
+      color: var(--neon-green);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: .8rem;
+      font-weight: 700;
+    }
+
+    /* ═══════════════════════════════════════
+       ESTACIONES (PLANETAS)
+    ═══════════════════════════════════════ */
+    #estaciones {
+      text-align: center;
+    }
+
+    #estaciones h2 { margin-bottom: 8px; }
+    #estaciones .estaciones-sub {
+      color: var(--muted);
+      margin-bottom: 52px;
+      font-size: 1rem;
+    }
+
+    .planetas-row {
+      display: flex;
+      gap: 28px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .planeta-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      width: 130px;
+    }
+
+    .orb-wrap {
+      position: relative;
+      width: 100px;
+      height: 100px;
+    }
+
+    .orb {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      position: relative;
+      transition: transform .3s cubic-bezier(0.34,1.56,0.64,1);
+    }
+
+    /* Anillo orbital SVG */
+    .orb-ring {
+      position: absolute;
+      inset: -18px;
+      width: calc(100% + 36px);
+      height: calc(100% + 36px);
+      animation: orbitSpin 7s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes orbitSpin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    @media (hover: hover) {
+      .orb:hover { transform: scale(1.12); }
+    }
+
+    /* Colores temáticos por trago */
+    .orb-jager  { background: radial-gradient(circle at 32% 30%, rgba(255,255,255,.5), #1a4a1a 45%, #0a1f0a); box-shadow: 0 0 24px rgba(26,74,26,.8); }
+    .orb-vodka  { background: radial-gradient(circle at 32% 30%, rgba(255,255,255,.8), #9ec8e8 45%, #3a7aaa); box-shadow: 0 0 24px rgba(100,180,220,.6); }
+    .orb-ron    { background: radial-gradient(circle at 32% 30%, rgba(255,220,120,.7), #c47c20 45%, #7a4810); box-shadow: 0 0 24px rgba(196,124,32,.7); }
+    .orb-pisco  { background: radial-gradient(circle at 32% 30%, rgba(255,255,255,.6), #c0a8e8 45%, #7050a0); box-shadow: 0 0 24px rgba(138,100,210,.6); }
+    .orb-whisky { background: radial-gradient(circle at 32% 30%, rgba(255,200,80,.6), #a0580e 45%, #5a2e08); box-shadow: 0 0 24px rgba(160,88,14,.7); }
+
+    .planeta-badge {
+      background: rgba(138, 77, 255, 0.2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: .7rem;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .planeta-name {
+      font-family: 'Bagel Fat One', sans-serif;
+      font-size: 1rem;
+      color: var(--ink);
+    }
+
+    /* ═══════════════════════════════════════
+       GALERÍA
+    ═══════════════════════════════════════ */
+    #galeria h2 { margin-bottom: 36px; text-align: center; }
+
+    .gal-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .gal-item {
+      aspect-ratio: 1;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .gal-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform .4s ease;
+    }
+
+    @media (hover: hover) {
+      .gal-item:hover img { transform: scale(1.06); }
+    }
+
+    /* ═══════════════════════════════════════
+       MAPA Y PUNTOS DE VENTA
+    ═══════════════════════════════════════ */
+    #tiendas {
+      background: radial-gradient(ellipse 60% 50% at 50% 50%, rgba(60,20,150,.15) 0%, transparent 70%);
+    }
+
+    .tiendas-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .tiendas-header h2 { margin-bottom: 10px; }
+    .tiendas-header p { color: var(--muted); max-width: 50ch; margin: 0 auto; }
+
+    .tiendas-layout {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    /* Mapa */
+    #map {
+      height: 440px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      box-shadow: 0 8px 40px rgba(0,0,0,.4);
+    }
+
+    /* Fondo neutro mientras cargan los tiles */
+    .leaflet-container { background: #e8e0f0; }
+
+    /* Popup personalizado */
+    .leaflet-popup-content-wrapper {
+      background: #1e0a44;
+      border: 1px solid rgba(183, 140, 255, 0.5);
+      border-radius: 12px;
+      box-shadow: 0 4px 24px rgba(0,0,0,.5);
+      color: var(--ink);
+      font-family: 'Nunito', sans-serif;
+    }
+
+    .leaflet-popup-tip { background: #1e0a44; }
+
+    .leaflet-popup-content {
+      margin: 14px 18px;
+      font-size: .88rem;
+      line-height: 1.5;
+    }
+
+    .popup-title {
+      font-family: 'Bagel Fat One', sans-serif;
+      font-size: 1rem;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .popup-ref {
+      color: var(--muted);
+      font-size: .82rem;
+      margin-bottom: 10px;
+    }
+
+    .popup-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--accent-hot);
+      color: #fff;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: .8rem;
+      font-weight: 800;
+      transition: opacity .2s;
+    }
+
+    @media (hover: hover) {
+      .popup-link:hover { opacity: .85; }
+    }
+
+    /* Cards de tiendas */
+    .stores-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 440px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .stores-list::-webkit-scrollbar { width: 4px; }
+    .stores-list::-webkit-scrollbar-track { background: transparent; }
+    .stores-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    .store-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      cursor: pointer;
+      transition: border-color .25s, box-shadow .25s;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .store-num {
+      font-family: 'Bagel Fat One', sans-serif;
+      font-size: 1.5rem;
+      color: var(--accent);
+      line-height: 1;
+      min-width: 28px;
+      flex-shrink: 0;
+    }
+
+    .store-info { flex: 1; }
+
+    .store-name {
+      font-weight: 800;
+      font-size: 1rem;
+      margin-bottom: 3px;
+    }
+
+    .store-ref {
+      font-size: .82rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    .store-maps {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--accent);
+      font-size: .82rem;
+      font-weight: 800;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 10px;
+      transition: border-color .2s, color .2s;
+    }
+
+    @media (hover: hover) {
+      .store-card:hover {
+        border-color: var(--accent-hot);
+        box-shadow: 0 0 20px rgba(138, 77, 255, 0.2);
+      }
+
+      .store-maps:hover {
+        color: var(--ink);
+        border-color: var(--accent);
+      }
+    }
+
+    .store-card.active {
+      border-color: var(--accent-hot);
+      box-shadow: 0 0 24px rgba(138, 77, 255, 0.28);
+    }
+
+    /* ═══════════════════════════════════════
+       B2B — DISTRIBUCIÓN
+    ═══════════════════════════════════════ */
+    #distribucion {
+      text-align: center;
+      background: radial-gradient(ellipse 50% 60% at 50% 50%, rgba(63,208,138,.08) 0%, transparent 65%);
+    }
+
+    .distrib-inner {
+      max-width: 600px;
+      margin: 0 auto;
+      background: var(--bg-card);
+      border: 1px solid rgba(63, 208, 138, 0.25);
+      border-radius: var(--radius-lg);
+      padding: 48px 40px;
+    }
+
+    #distribucion h2 { margin-bottom: 14px; }
+    #distribucion p  { color: var(--muted); margin-bottom: 28px; font-size: 1rem; }
+
+    /* ═══════════════════════════════════════
+       REDES SOCIALES
+    ═══════════════════════════════════════ */
+    #redes {
+      text-align: center;
+      padding: 60px 0;
+    }
+
+    #redes h2 { margin-bottom: 36px; }
+
+    .redes-grid {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .red-link {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 22px 28px;
+      font-weight: 800;
+      font-size: .85rem;
+      color: var(--muted);
+      transition: border-color .25s, color .25s, transform .25s cubic-bezier(0.34,1.56,0.64,1);
+      min-width: 110px;
+    }
+
+    .red-link svg { width: 32px; height: 32px; }
+
+    @media (hover: hover) {
+      .red-link:hover {
+        color: var(--ink);
+        border-color: var(--accent);
+        transform: translateY(-4px) scale(1.04);
+      }
+    }
+
+    /* ═══════════════════════════════════════
+       FOOTER
+    ═══════════════════════════════════════ */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: .85rem;
+    }
+
+    footer .footer-logo {
+      height: 36px;
+      margin: 0 auto 12px;
+      opacity: .7;
+      filter: drop-shadow(0 0 8px rgba(138, 77, 255, 0.3));
+    }
+
+    footer .footer-legal {
+      font-size: .78rem;
+      opacity: .6;
+      margin-top: 6px;
+    }
+
+    /* ═══════════════════════════════════════
+       SCROLL REVEAL
+    ═══════════════════════════════════════ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity .55s ease-out, transform .55s ease-out;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* ═══════════════════════════════════════
+       KEYFRAMES
+    ═══════════════════════════════════════ */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    /* ═══════════════════════════════════════
+       GLITCH — TÍTULOS
+       Disparado con .glitch-active (JS),
+       pulso periódico cada ~8 s vía .glitch-pulse
+    ═══════════════════════════════════════ */
+
+    /* Entrada al hacer scroll */
+    @keyframes glitch-in {
+      0%   { clip-path: inset(0 0 100% 0); transform: translateX(0);   filter: none; }
+      10%  { clip-path: inset(0 0 60%  0); transform: translateX(-3px); filter: drop-shadow(3px 0 0 rgba(70,182,232,.7)) drop-shadow(-3px 0 0 rgba(196,158,255,.5)); }
+      20%  { clip-path: inset(0 0 30%  0); transform: translateX(2px);  filter: drop-shadow(-2px 0 0 rgba(70,182,232,.5)); }
+      30%  { clip-path: inset(0 0 10%  0); transform: translateX(-1px); filter: drop-shadow(2px 0 0 rgba(196,158,255,.4)); }
+      50%  { clip-path: inset(0);          transform: translateX(1px);  filter: drop-shadow(-1px 0 0 rgba(70,182,232,.3)); }
+      70%  { clip-path: inset(0);          transform: translateX(0);    filter: drop-shadow(1px 0 0 rgba(196,158,255,.2)); }
+      100% { clip-path: inset(0);          transform: none;             filter: none; }
+    }
+
+    /* Pulso periódico suave */
+    @keyframes glitch-pulse {
+      0%, 90%, 100% { transform: none; filter: none; }
+      92%  { transform: translateX(-2px); filter: drop-shadow(3px 0 0 rgba(70,182,232,.65)) drop-shadow(-2px 0 0 rgba(196,158,255,.5)); }
+      93%  { transform: translateX(2px);  filter: drop-shadow(-3px 0 0 rgba(70,182,232,.5)) drop-shadow(2px 0 0 rgba(196,158,255,.4)); }
+      94%  { transform: translateX(-1px); filter: drop-shadow(2px 0 0 rgba(70,182,232,.35)); }
+      95%  { transform: none;             filter: none; }
+      97%  { transform: translateX(1px);  filter: drop-shadow(-1px 0 0 rgba(196,158,255,.3)); }
+      98%  { transform: none;             filter: none; }
+    }
+
+    /* Estado base del título glitcheable */
+    .glitch-title {
+      display: inline-block;
+      position: relative;
+    }
+
+    /* Animación de entrada: se activa cuando el IntersectionObserver añade .glitch-active */
+    .glitch-title.glitch-active {
+      animation:
+        glitch-in   .65s cubic-bezier(0.22, 1, 0.36, 1) both,
+        glitch-pulse  8s ease-in-out 1.2s infinite;
+    }
+
+    /* Hover extra (sutil) */
+    @media (hover: hover) {
+      .glitch-title:hover {
+        filter: drop-shadow(2px 0 0 rgba(70,182,232,.4)) drop-shadow(-2px 0 0 rgba(196,158,255,.3));
+        transition: filter .15s ease;
+      }
+    }
+
+    /* ═══════════════════════════════════════
+       REDUCED MOTION
+    ═══════════════════════════════════════ */
+    @media (prefers-reduced-motion: reduce) {
+      .zen-img, .producto-img, .orb-ring { animation: none !important; }
+      .reveal { transition: none !important; }
+      .btn    { transition: none !important; }
+      .glitch-title.glitch-active { animation: none !important; }
+      .glitch-title:hover { filter: none !important; transition: none !important; }
+    }
+
+    /* ═══════════════════════════════════════
+       RESPONSIVE
+    ═══════════════════════════════════════ */
+    @media (max-width: 860px) {
+      #hero {
+        grid-template-columns: 1fr;
+        text-align: center;
+        padding: 48px 0 60px;
+      }
+
+      .hero-text { max-width: 100%; }
+      .hero-sub  { margin: 0 auto 32px; }
+      .hero-ctas { justify-content: center; }
+      .hero-tags { justify-content: center; }
+
+      .hero-zen { order: -1; }
+      .zen-wrap { width: min(100%, 260px); margin: 0 auto; }
+
+      .zen-bubble {
+        right: 0;
+        font-size: .82rem;
+        max-width: 150px;
+      }
+
+      .producto-grid {
+        grid-template-columns: 1fr;
+        gap: 36px;
+        text-align: center;
+      }
+
+      .producto-specs  { justify-content: center; }
+      .producto-tags   { justify-content: center; }
+
+      .tiendas-layout {
+        grid-template-columns: 1fr;
+      }
+
+      #map { height: 320px; }
+
+      .stores-list {
+        max-height: none;
+        overflow-y: visible;
+      }
+
+      .gal-grid { grid-template-columns: repeat(2, 1fr); }
+
+      .distrib-inner { padding: 32px 24px; }
+    }
+
+    @media (max-width: 480px) {
+      .planetas-row { gap: 18px; }
+      .planeta-card { width: 100px; }
+      .orb, .orb-wrap { width: 80px; height: 80px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════
+       AGE GATE
+  ═══════════════════════════════════════ -->
+  <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+    <div class="gate-inner">
+      <img
+        class="gate-logo"
+        src="logo G21 en obras.png"
+        alt="G21 — Gummy Twenty One"
+      />
+      <h2 id="gate-title">¿Tienes 18 años o más?</h2>
+      <p>Este sitio contiene información sobre productos con alcohol. Solo mayores de edad.</p>
+      <div class="gate-btns">
+        <button class="btn btn-primary" id="gate-yes">Sí, soy mayor de 18</button>
+        <button class="btn btn-outline" id="gate-no">No</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       TAPE BANNER
+  ═══════════════════════════════════════ -->
+  <div id="tape" role="note" aria-label="Aviso de rebranding">
+    <!-- Duplicado × 8 para que el bucle sea continuo sin huecos -->
+    <div class="tape-track" aria-hidden="true">
+      <span class="tape-segment">🚧 G21 EN OBRAS · NUEVO BRANDING PRÓXIMAMENTE 🚧</span>
+      <span class="tape-segment">🚧 G21 EN OBRAS · NUEVO BRANDING PRÓXIMAMENTE 🚧</span>
+      <span class="tape-segment">🚧 G21 EN OBRAS · NUEVO BRANDING PRÓXIMAMENTE 🚧</span>
+      <span class="tape-segment">🚧 G21 EN OBRAS · NUEVO BRANDING PRÓXIMAMENTE 🚧</span>
+      <span class="tape-segment">🚧 G21 EN OBRAS · NUEVO BRANDING PRÓXIMAMENTE 🚧</span>
+      <span class="tape-segment">🚧 G21 EN OBRAS · NUEVO BRANDING PRÓXIMAMENTE 🚧</span>
+      <span class="tape-segment">🚧 G21 EN OBRAS · NUEVO BRANDING PRÓXIMAMENTE 🚧</span>
+      <span class="tape-segment">🚧 G21 EN OBRAS · NUEVO BRANDING PRÓXIMAMENTE 🚧</span>
+    </div>
+    <!-- Texto accesible oculto visualmente -->
+    <span class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">G21 en obras — nuevo branding próximamente</span>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       NAVBAR
+  ═══════════════════════════════════════ -->
+  <nav id="nav" aria-label="Navegación principal">
+    <div class="wrap nav-inner">
+      <a href="#hero" aria-label="Inicio G21">
+        <img class="nav-logo" src="logo G21 en obras.png" alt="G21" />
+      </a>
+      <div class="nav-links">
+        <a href="#tiendas" class="nav-text">Dónde Comprar</a>
+        <a
+          href="https://ig.me/m/gummytwentyone"
+          class="btn btn-green nav-wa"
+          target="_blank"
+          rel="noopener"
+          aria-label="Instagram DM @gummytwentyone"
+        >
+          <!-- Instagram icon -->
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/>
+          </svg>
+          <span class="nav-text">Instagram</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+
+    <!-- ═══════════════════════════════════════
+         HERO
+    ═══════════════════════════════════════ -->
+    <section id="hero">
+      <div class="wrap" style="display:contents;">
+        <div class="hero-text wrap">
+          <div class="hero-eyebrow">
+            <span>🪐</span> Hecho en Cusco, Perú
+          </div>
+          <h1 class="hero-title glitch-title">
+            Las gomitas<br>que <span>no sabías</span><br>que necesitabas
+          </h1>
+          <p class="hero-sub">
+            Gomitas de gelatina con alcohol, creadas por ingenieros químicos y repartidas por Zen, un alien muy chill que ya aterrizó en nuestro mundo.
+          </p>
+          <div class="hero-ctas">
+            <a href="#tiendas" class="btn btn-primary">Dónde Comprar</a>
+            <a href="#distribucion" class="btn btn-outline">¿Distribuye?</a>
+          </div>
+          <div class="hero-tags">
+            <span class="tag">+18</span>
+            <span class="tag">65 g</span>
+            <span class="tag">20% vol. alc.</span>
+            <span class="tag">Hecho en Cusco</span>
+          </div>
+        </div>
+
+        <div class="hero-zen">
+          <div class="zen-wrap">
+            <img
+              class="zen-img"
+              src="Zen personaje de g21.png"
+              alt="Zen, la mascota de G21"
+            />
+            <div class="zen-bubble" aria-hidden="true">
+              Vine a la Tierra solo a traer esto 🍬
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════
+         PRODUCTO MIX
+    ═══════════════════════════════════════ -->
+    <section id="producto">
+      <div class="wrap producto-grid">
+
+        <div class="producto-img-wrap reveal">
+          <img
+            class="producto-img"
+            src="paquete mix.png"
+            alt="Paquete Mix G21 — 65g, 20% vol. alc."
+          />
+        </div>
+
+        <div class="producto-info reveal">
+          <span class="section-label">Producto disponible</span>
+          <h2 class="glitch-title">Paquete Mix<br>Gummy Twenty One</h2>
+          <p>
+            Una selección de gomitas de gelatina con alcohol. Para compartir, para celebrar,
+            para las noches con buena vibra. Solo para adultos.
+          </p>
+
+          <div class="producto-specs">
+            <div class="spec-pill">
+              <span class="spec-val">65g</span>
+              <span class="spec-lbl">Peso neto</span>
+            </div>
+            <div class="spec-pill">
+              <span class="spec-val">20%</span>
+              <span class="spec-lbl">Vol. alc.</span>
+            </div>
+            <div class="spec-pill">
+              <span class="spec-val">+18</span>
+              <span class="spec-lbl">Edad mín.</span>
+            </div>
+          </div>
+
+          <div class="producto-tags">
+            <span>Mix de sabores</span>
+            <span>Producción artesanal</span>
+            <span>Cusco, Perú</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════
+         PRÓXIMAS ESTACIONES
+    ═══════════════════════════════════════ -->
+    <section id="estaciones">
+      <div class="wrap">
+        <span class="section-label">Lo que viene</span>
+        <h2 class="glitch-title">Próximas Estaciones</h2>
+        <p class="estaciones-sub">Zen aún está cargando los siguientes sabores…</p>
+
+        <div class="planetas-row reveal">
+
+          <div class="planeta-card">
+            <div class="orb-wrap">
+              <div class="orb orb-jager"></div>
+              <svg class="orb-ring" viewBox="0 0 136 136" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="68" cy="68" rx="62" ry="22" stroke="#3fd08a" stroke-width="2" stroke-dasharray="6 4" opacity=".7"/>
+              </svg>
+            </div>
+            <span class="planeta-badge">Próximamente</span>
+            <span class="planeta-name">Jäger</span>
+          </div>
+
+          <div class="planeta-card">
+            <div class="orb-wrap">
+              <div class="orb orb-vodka"></div>
+              <svg class="orb-ring" viewBox="0 0 136 136" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="68" cy="68" rx="62" ry="22" stroke="#46b6e8" stroke-width="2" stroke-dasharray="6 4" opacity=".7"/>
+              </svg>
+            </div>
+            <span class="planeta-badge">Próximamente</span>
+            <span class="planeta-name">Vodka</span>
+          </div>
+
+          <div class="planeta-card">
+            <div class="orb-wrap">
+              <div class="orb orb-ron"></div>
+              <svg class="orb-ring" viewBox="0 0 136 136" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="68" cy="68" rx="62" ry="22" stroke="#f6c400" stroke-width="2" stroke-dasharray="6 4" opacity=".7"/>
+              </svg>
+            </div>
+            <span class="planeta-badge">Próximamente</span>
+            <span class="planeta-name">Ron</span>
+          </div>
+
+          <div class="planeta-card">
+            <div class="orb-wrap">
+              <div class="orb orb-pisco"></div>
+              <svg class="orb-ring" viewBox="0 0 136 136" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="68" cy="68" rx="62" ry="22" stroke="#c49eff" stroke-width="2" stroke-dasharray="6 4" opacity=".7"/>
+              </svg>
+            </div>
+            <span class="planeta-badge">Próximamente</span>
+            <span class="planeta-name">Pisco</span>
+          </div>
+
+          <div class="planeta-card">
+            <div class="orb-wrap">
+              <div class="orb orb-whisky"></div>
+              <svg class="orb-ring" viewBox="0 0 136 136" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="68" cy="68" rx="62" ry="22" stroke="#c47c20" stroke-width="2" stroke-dasharray="6 4" opacity=".7"/>
+              </svg>
+            </div>
+            <span class="planeta-badge">Próximamente</span>
+            <span class="planeta-name">Whisky</span>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════
+         GALERÍA
+    ═══════════════════════════════════════ -->
+    <section id="galeria">
+      <div class="wrap">
+        <h2 class="reveal glitch-title">La vibra es real</h2>
+        <div class="gal-grid">
+          <div class="gal-item reveal"><img src="foto 1.jpeg"  alt="Galería G21" loading="lazy" /></div>
+          <div class="gal-item reveal"><img src="foto 2.jpeg"  alt="Galería G21" loading="lazy" /></div>
+          <div class="gal-item reveal"><img src="foto 3 de reemplazo.png"  alt="Galería G21" loading="lazy" /></div>
+          <div class="gal-item reveal"><img src="foto 4.png"   alt="Galería G21" loading="lazy" /></div>
+          <div class="gal-item reveal"><img src="foto 5.png"   alt="Galería G21" loading="lazy" /></div>
+          <div class="gal-item reveal"><img src="foto 6.jpeg"  alt="Galería G21" loading="lazy" /></div>
+          <div class="gal-item reveal"><img src="foto 7.png"   alt="Galería G21" loading="lazy" /></div>
+          <div class="gal-item reveal"><img src="foto 8.jpeg"  alt="Galería G21" loading="lazy" /></div>
+          <div class="gal-item reveal"><img src="foto 9.jpeg"  alt="Galería G21" loading="lazy" /></div>
+          <div class="gal-item reveal"><img src="foto 10.jpeg" alt="Galería G21" loading="lazy" /></div>
+          <div class="gal-item reveal"><img src="foto 11.jpeg" alt="Galería G21" loading="lazy" /></div>
+          <div class="gal-item reveal"><img src="foto 12.jpeg" alt="Galería G21" loading="lazy" /></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════
+         PUNTOS DE VENTA + MAPA
+    ═══════════════════════════════════════ -->
+    <section id="tiendas">
+      <div class="wrap">
+
+        <div class="tiendas-header reveal">
+          <span class="section-label">Dónde comprar</span>
+          <h2 class="glitch-title">Encuéntranos en Cusco</h2>
+          <p>5 puntos de venta disponibles. Haz clic en el marcador o en la tienda para ver la ubicación exacta.</p>
+        </div>
+
+        <div class="tiendas-layout">
+
+          <!-- Mapa Leaflet -->
+          <div id="map" role="region" aria-label="Mapa de puntos de venta G21 en Cusco"></div>
+
+          <!-- Lista de tiendas -->
+          <div class="stores-list" id="stores-list">
+
+            <div class="store-card" data-idx="0" role="button" tabindex="0" aria-label="Bambú 1">
+              <span class="store-num">1</span>
+              <div class="store-info">
+                <div class="store-name">Bambú 1</div>
+                <div class="store-ref">Cusco — punto de venta principal</div>
+                <a
+                  class="store-maps"
+                  href="https://maps.app.goo.gl/bT45xKP3aoWu19HD8"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="Abrir Bambú 1 en Google Maps"
+                >
+                  <!-- Map pin icon -->
+                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                  </svg>
+                  Ver en Maps
+                </a>
+              </div>
+            </div>
+
+            <div class="store-card" data-idx="1" role="button" tabindex="0" aria-label="Bambú 2">
+              <span class="store-num">2</span>
+              <div class="store-info">
+                <div class="store-name">Bambú 2</div>
+                <div class="store-ref">Cusco — sucursal Bambú</div>
+                <a
+                  class="store-maps"
+                  href="https://maps.app.goo.gl/WvcJWxTcf2qtrcsw9"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="Abrir Bambú 2 en Google Maps"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                  </svg>
+                  Ver en Maps
+                </a>
+              </div>
+            </div>
+
+            <div class="store-card" data-idx="2" role="button" tabindex="0" aria-label="Casa Market">
+              <span class="store-num">3</span>
+              <div class="store-info">
+                <div class="store-name">Casa Market</div>
+                <div class="store-ref">Cusco — mercado local</div>
+                <a
+                  class="store-maps"
+                  href="https://maps.app.goo.gl/ACrQV58YfMV4NSZu5"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="Abrir Casa Market en Google Maps"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                  </svg>
+                  Ver en Maps
+                </a>
+              </div>
+            </div>
+
+            <div class="store-card" data-idx="3" role="button" tabindex="0" aria-label="K Point">
+              <span class="store-num">4</span>
+              <div class="store-info">
+                <div class="store-name">K Point</div>
+                <div class="store-ref">Inicio del Mesón de la Estrella, cerca a Plaza San Francisco</div>
+                <a
+                  class="store-maps"
+                  href="https://maps.app.goo.gl/JrgskssmPoqwAmJMA"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="Abrir K Point en Google Maps"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                  </svg>
+                  Ver en Maps
+                </a>
+              </div>
+            </div>
+
+            <div class="store-card" data-idx="4" role="button" tabindex="0" aria-label="Market Larapa">
+              <span class="store-num">5</span>
+              <div class="store-info">
+                <div class="store-name">Market Parque #1 Larapa</div>
+                <div class="store-ref">Junto al colegio San Gabriel, Larapa</div>
+                <a
+                  class="store-maps"
+                  href="https://maps.app.goo.gl/WVjgLfxrbFfaR5Ae6"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="Abrir Market Larapa en Google Maps"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                  </svg>
+                  Ver en Maps
+                </a>
+              </div>
+            </div>
+
+          </div><!-- /stores-list -->
+        </div><!-- /tiendas-layout -->
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════
+         DISTRIBUCIÓN B2B
+    ═══════════════════════════════════════ -->
+    <section id="distribucion">
+      <div class="wrap">
+        <div class="distrib-inner reveal">
+          <span class="section-label">Para proveedores</span>
+          <h2 class="glitch-title">¿Tienes un market<br>o tienda?</h2>
+          <p>
+            Si quieres vender G21 en tu local, escríbenos por Instagram y coordinamos.
+            Atendemos proveedores mayoristas en todo el país.
+          </p>
+          <a
+            href="https://ig.me/m/gummytwentyone"
+            class="btn btn-green"
+            target="_blank"
+            rel="noopener"
+          >
+            <!-- Instagram icon -->
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="display:inline;vertical-align:middle;margin-right:7px;">
+              <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/>
+            </svg>
+            Escribir por Instagram
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════
+         REDES SOCIALES
+    ═══════════════════════════════════════ -->
+    <section id="redes">
+      <div class="wrap">
+        <h2 class="reveal glitch-title">Síguenos</h2>
+        <div class="redes-grid reveal">
+
+          <a
+            href="https://www.instagram.com/gummytwentyone?fqnt=Zng2OGNpazh4Z2Nq"
+            class="red-link"
+            target="_blank"
+            rel="noopener"
+            aria-label="Instagram @gummytwentyone"
+          >
+            <!-- Instagram -->
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="ig-grad" x1="0" y1="24" x2="24" y2="0">
+                  <stop offset="0%" stop-color="#f09433"/>
+                  <stop offset="25%" stop-color="#e6683c"/>
+                  <stop offset="50%" stop-color="#dc2743"/>
+                  <stop offset="75%" stop-color="#cc2366"/>
+                  <stop offset="100%" stop-color="#bc1888"/>
+                </linearGradient>
+              </defs>
+              <rect x="2" y="2" width="20" height="20" rx="5" fill="url(#ig-grad)"/>
+              <circle cx="12" cy="12" r="4.5" stroke="white" stroke-width="1.6"/>
+              <circle cx="17.2" cy="6.8" r="1.1" fill="white"/>
+            </svg>
+            @gummytwentyone
+          </a>
+
+          <a
+            href="https://www.facebook.com/share/19oW5Qchbf/?mibextid=wwXIfr"
+            class="red-link"
+            target="_blank"
+            rel="noopener"
+            aria-label="Facebook Gummy Twenty One"
+          >
+            <!-- Facebook -->
+            <svg viewBox="0 0 24 24" fill="#1877f2" xmlns="http://www.w3.org/2000/svg">
+              <rect x="2" y="2" width="20" height="20" rx="5" fill="#1877f2"/>
+              <path d="M13.5 8.5h-1.5v-1a.5.5 0 01.5-.5h1V5h-1.5A2.5 2.5 0 0010 7.5v1H8.5v2H10V19h2v-8.5h1.5l.5-2z" fill="white"/>
+            </svg>
+            Facebook
+          </a>
+
+          <a
+            href="https://www.tiktok.com/@gummytwentyone?_r=1&_t=ZS-9Bjd7pHVJzg"
+            class="red-link"
+            target="_blank"
+            rel="noopener"
+            aria-label="TikTok @gummytwentyone"
+          >
+            <!-- TikTok -->
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <rect x="2" y="2" width="20" height="20" rx="5" fill="#010101"/>
+              <path d="M17 8.5a3.5 3.5 0 01-3.5-3.5h-2v8.5a1.5 1.5 0 11-1.5-1.5v-2A3.5 3.5 0 1013.5 13.5V8.69A5.49 5.49 0 0017 9.5v-1z" fill="white"/>
+              <path d="M17 8.5a3.5 3.5 0 01-3.5-3.5h-2v8.5a1.5 1.5 0 11-1.5-1.5v-2A3.5 3.5 0 1013.5 13.5V8.69A5.49 5.49 0 0017 9.5v-1z" fill="#fe2c55" opacity=".5"/>
+            </svg>
+            @gummytwentyone
+          </a>
+
+          <a
+            href="https://www.tiktok.com/@gummytwentyone_g21?_r=1&_t=ZS-9Bjd9mMtBA1"
+            class="red-link"
+            target="_blank"
+            rel="noopener"
+            aria-label="TikTok respaldo @gummytwentyone_g21"
+          >
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <rect x="2" y="2" width="20" height="20" rx="5" fill="#010101"/>
+              <path d="M17 8.5a3.5 3.5 0 01-3.5-3.5h-2v8.5a1.5 1.5 0 11-1.5-1.5v-2A3.5 3.5 0 1013.5 13.5V8.69A5.49 5.49 0 0017 9.5v-1z" fill="white"/>
+              <path d="M17 8.5a3.5 3.5 0 01-3.5-3.5h-2v8.5a1.5 1.5 0 11-1.5-1.5v-2A3.5 3.5 0 1013.5 13.5V8.69A5.49 5.49 0 0017 9.5v-1z" fill="#fe2c55" opacity=".5"/>
+            </svg>
+            @gummytwentyone_g21
+          </a>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ═══════════════════════════════════════
+       FOOTER
+  ═══════════════════════════════════════ -->
+  <footer>
+    <div class="wrap">
+      <img class="footer-logo" src="logo G21 en obras.png" alt="G21" />
+      <p>© 2025 G21 · Gummy Twenty One · Cusco, Perú</p>
+      <p class="footer-legal">
+        Producto con alcohol · Solo para mayores de 18 años ·
+        Consumir alcohol en exceso es dañino para la salud
+      </p>
+    </div>
+  </footer>
+
+
+  <!-- ═══════════════════════════════════════
+       LEAFLET JS
+  ═══════════════════════════════════════ -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+  /* ══════════════════════════════════════
+     AGE GATE
+  ══════════════════════════════════════ */
+  (function () {
+    const gate = document.getElementById('gate');
+    if (sessionStorage.getItem('g21-age-ok')) {
+      gate.style.display = 'none';
+      return;
+    }
+    document.getElementById('gate-yes').addEventListener('click', function () {
+      sessionStorage.setItem('g21-age-ok', '1');
+      gate.style.transition = 'opacity .4s ease';
+      gate.style.opacity = '0';
+      setTimeout(function () { gate.style.display = 'none'; }, 400);
+    });
+    document.getElementById('gate-no').addEventListener('click', function () {
+      window.location.href = 'https://www.google.com';
+    });
+  })();
+
+  /* ══════════════════════════════════════
+     SCROLL REVEAL — Intersection Observer
+  ══════════════════════════════════════ */
+  (function () {
+    var items = document.querySelectorAll('.reveal');
+    if (!window.IntersectionObserver) {
+      items.forEach(function(el){ el.classList.add('visible'); });
+      return;
+    }
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    items.forEach(function (el) { observer.observe(el); });
+  })();
+
+  /* ══════════════════════════════════════
+     GLITCH TÍTULOS — Intersection Observer
+     Activa .glitch-active cuando el título
+     entra en pantalla (una sola vez).
+     El h1 del hero entra inmediato on load.
+  ══════════════════════════════════════ */
+  (function () {
+    var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    var titles = document.querySelectorAll('.glitch-title');
+    if (!window.IntersectionObserver) {
+      titles.forEach(function(el){ el.classList.add('glitch-active'); });
+      return;
+    }
+
+    var glitchObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          e.target.classList.add('glitch-active');
+          glitchObserver.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.2 });
+
+    titles.forEach(function (el) { glitchObserver.observe(el); });
+  })();
+
+  /* ══════════════════════════════════════
+     MAPA LEAFLET — Solo marcadores (OSM)
+  ══════════════════════════════════════ */
+  (function () {
+
+    var stores = [
+      {
+        name: 'Bambú 1',
+        ref:  'Cusco — punto de venta principal',
+        lat:  -13.53676931331991,
+        lng:  -71.90316675330881,
+        maps: 'https://maps.app.goo.gl/bT45xKP3aoWu19HD8'
+      },
+      {
+        name: 'Bambú 2',
+        ref:  'Cusco — sucursal Bambú',
+        lat:  -13.537136179944737,
+        lng:  -71.90484064004508,
+        maps: 'https://maps.app.goo.gl/WvcJWxTcf2qtrcsw9'
+      },
+      {
+        name: 'Casa Market',
+        ref:  'Cusco — mercado local',
+        lat:  -13.517925651512723,
+        lng:  -71.97918987919603,
+        maps: 'https://maps.app.goo.gl/ACrQV58YfMV4NSZu5'
+      },
+      {
+        name: 'K Point',
+        ref:  'Inicio del Mesón de la Estrella, cerca a Plaza San Francisco',
+        lat:  -13.51917063910217,
+        lng:  -71.9807210736746,
+        maps: 'https://maps.app.goo.gl/JrgskssmPoqwAmJMA'
+      },
+      {
+        name: 'Market Parque #1 Larapa',
+        ref:  'Junto al colegio San Gabriel, Larapa',
+        lat:  -13.534576109289075,
+        lng:  -71.90376014003607,
+        maps: 'https://maps.app.goo.gl/WVjgLfxrbFfaR5Ae6'
+      }
+    ];
+
+    /* Icono personalizado SVG */
+    function makeIcon(active) {
+      var color = active ? '#8a4dff' : '#c49eff';
+      var glow  = active ? 'drop-shadow(0 0 8px rgba(138,77,255,0.9))' : 'drop-shadow(0 2px 6px rgba(0,0,0,0.5))';
+      var svg = [
+        '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="40" viewBox="0 0 32 40">',
+        '  <ellipse cx="16" cy="37" rx="6" ry="3" fill="rgba(0,0,0,0.3)"/>',
+        '  <path d="M16 2C9.4 2 4 7.4 4 14c0 7.9 12 24 12 24s12-16.1 12-24C28 7.4 22.6 2 16 2z" fill="' + color + '"/>',
+        '  <circle cx="16" cy="13" r="5" fill="white" opacity="0.9"/>',
+        '</svg>'
+      ].join('');
+      return L.divIcon({
+        html: '<div style="filter:' + glow + '">' + svg + '</div>',
+        className: '',
+        iconSize: [32, 40],
+        iconAnchor: [16, 40],
+        popupAnchor: [0, -42]
+      });
+    }
+
+    /* Inicializar mapa */
+    var map = L.map('map', {
+      center: [-13.527, -71.935],
+      zoom: 13,
+      zoomControl: true,
+      scrollWheelZoom: false
+    });
+
+    /* Tiles OpenStreetMap estándar */
+    L.tileLayer(
+      'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+      {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        maxZoom: 19
+      }
+    ).addTo(map);
+
+    /* Crear marcadores y popups */
+    var markers = [];
+    var cards   = document.querySelectorAll('.store-card');
+
+    function activateStore(idx) {
+      /* Resetear todo */
+      markers.forEach(function (m, i) {
+        m.setIcon(makeIcon(false));
+      });
+      cards.forEach(function (c) { c.classList.remove('active'); });
+
+      /* Activar el elegido */
+      markers[idx].setIcon(makeIcon(true));
+      markers[idx].openPopup();
+      cards[idx].classList.add('active');
+      cards[idx].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    stores.forEach(function (s, i) {
+      var marker = L.marker([s.lat, s.lng], { icon: makeIcon(false) }).addTo(map);
+
+      var popupHtml = [
+        '<div class="popup-title">' + s.name + '</div>',
+        '<div class="popup-ref">' + s.ref + '</div>',
+        '<a class="popup-link" href="' + s.maps + '" target="_blank" rel="noopener">',
+        '  <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="currentColor">',
+        '    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>',
+        '  </svg>',
+        '  Abrir en Maps',
+        '</a>'
+      ].join('');
+
+      marker.bindPopup(popupHtml);
+
+      marker.on('click', function () { activateStore(i); });
+
+      markers.push(marker);
+    });
+
+    /* Cards → activar marcador en mapa */
+    cards.forEach(function (card, i) {
+      function handleActivate() {
+        activateStore(i);
+        map.setView([stores[i].lat, stores[i].lng], 15, { animate: true });
+      }
+      card.addEventListener('click', handleActivate);
+      card.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleActivate(); }
+      });
+    });
+
+  })();
+  </script>
+
+</body>
+</html>
